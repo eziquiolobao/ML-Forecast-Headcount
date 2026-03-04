@@ -4,7 +4,7 @@
 
 This project uses historical employee headcount data to predict how many employees the firm will have next month (March 2026). Instead of relying on gut feeling or manual estimates, we used four different mathematical forecasting methods, tested them against real data, and picked the one that performed best.
 
-**Bottom line: We predict the firm will have approximately 86,950 employees in March 2026** — an increase of about 239 people from February's 86,711.
+**Bottom line: We predict the firm will have approximately 36,729 employees in March 2026** — an increase of about 1,304 people from February's 35,425.
 
 ---
 
@@ -20,7 +20,7 @@ This is the "toolbox" section. Before we can do any analysis, we need to load th
 
 We start by loading the raw headcount file, which contains **111 monthly snapshots** from December 2016 to February 2026. Each row is one month and tells us exactly how many employees the firm had at that point.
 
-**An important decision was made here:** We noticed a sudden, large drop in headcount between January 2017 (~59,300) and February 2017 (~51,900) — a loss of about 7,400 people in a single month. This was caused by a known business event (such as a divestiture or reorganization), not by normal hiring/attrition patterns. Including this abnormal period would confuse the models, so we **trimmed everything before February 2017**, leaving us with **109 clean monthly observations** to work with.
+**An important decision was made here:** We noticed a sudden, large drop in headcount between January 2017 (~24,826) and February 2017 (~21,162) — a loss of about 3,664 people in a single month. This was caused by a known business event (such as a divestiture or reorganization), not by normal hiring/attrition patterns. Including this abnormal period would confuse the models, so we **trimmed everything before February 2017**, leaving us with **109 clean monthly observations** to work with.
 
 After trimming, the data has:
 - No missing values
@@ -34,10 +34,10 @@ After trimming, the data has:
 Before building any models, we first need to *understand* the data. This section creates several charts and statistics to reveal the patterns hidden in the numbers.
 
 #### Headcount Over Time
-A simple line chart showing headcount from Feb 2017 to Feb 2026. The overall story is clear: the firm grew from about **51,900 employees to 86,700** — a 67% increase over 9 years. However, growth wasn't steady. There was a dip in 2017–2018, slow growth in 2019–2020, and then strong acceleration from 2021 onward.
+A simple line chart showing headcount from Feb 2017 to Feb 2026. The overall story is clear: the firm grew from about **21,162 employees to 35,425** — a 67% increase over 9 years. However, growth wasn't steady. There was a dip in 2017–2018, slow growth in 2019–2020, and then strong acceleration from 2021 onward.
 
 #### Month-over-Month Changes
-Instead of looking at the total headcount, this chart shows *how much headcount changed* each month (the net gain or loss). Green bars mean the firm added employees that month; red bars mean it lost employees. On average, the firm added about **323 employees per month**, but with wide variation — some months saw gains of over 1,700 while others had losses of nearly 650.
+Instead of looking at the total headcount, this chart shows *how much headcount changed* each month (the net gain or loss). Green bars mean the firm added employees that month; red bars mean it lost employees. On average, the firm added about **132 employees per month**, but with wide variation — some months saw large gains while others had significant losses.
 
 #### Seasonal Decomposition (STL)
 This is a technique that breaks the headcount data into three hidden components:
@@ -58,10 +58,10 @@ This chart shows the percentage growth compared to the same month one year ago. 
 
 #### Summary Statistics
 Key numbers at a glance:
-- Current headcount (Feb 2026): **86,711**
-- All-time low in our data: **48,512** (May 2018)
-- All-time high: **86,719** (Nov 2025)
-- Recent average monthly change (last 3 months): **-3** (essentially flat)
+- Current headcount (Feb 2026): **35,425**
+- All-time low in our data: **19,407** (Apr 2018)
+- All-time high: **35,521** (Oct 2025)
+- Recent average monthly change (last 3 months): **+288**
 
 ---
 
@@ -122,10 +122,10 @@ Since we already know the actual headcount for those 6 test months, we can direc
 **Results:**
 | Metric | Value |
 |--------|-------|
-| Average error (MAE) | 170 employees |
-| Percentage error (MAPE) | 0.20% |
+| Average error (MAE) | 600 employees |
+| Percentage error (MAPE) | 1.72% |
 
-A 0.20% error rate means the model's predictions were off by about 170 people out of ~86,000 — quite good, but not the best performer.
+A 1.72% error rate means the model's predictions were off by about 600 people out of ~35,000 — reasonable, but the weakest performer alongside Prophet.
 
 ---
 
@@ -138,10 +138,10 @@ A 0.20% error rate means the model's predictions were off by about 170 people ou
 **Results:**
 | Metric | Value |
 |--------|-------|
-| Average error (MAE) | 1,060 employees |
-| Percentage error (MAPE) | 1.23% |
+| Average error (MAE) | 574 employees |
+| Percentage error (MAPE) | 1.63% |
 
-Prophet was the **weakest performer** in our test, with predictions off by about 1,060 employees on average. This is likely because Prophet works better with longer datasets and more pronounced seasonal patterns than what our data offers.
+Prophet performed similarly to SARIMA, with predictions off by about 574 employees on average. This is likely because Prophet works better with longer datasets and more pronounced seasonal patterns than what our data offers.
 
 ---
 
@@ -156,8 +156,8 @@ Prophet was the **weakest performer** in our test, with predictions off by about
 **Results:**
 | Metric | Value |
 |--------|-------|
-| Average error (MAE) | 120 employees |
-| Percentage error (MAPE) | 0.14% |
+| Average error (MAE) | 318 employees |
+| Percentage error (MAPE) | 0.91% |
 
 XGBoost performed very well — second best overall. The notebook also includes a **feature importance chart** showing which of our 16 engineered features the model found most useful for making predictions.
 
@@ -172,10 +172,10 @@ XGBoost performed very well — second best overall. The notebook also includes 
 **Results:**
 | Metric | Value |
 |--------|-------|
-| Average error (MAE) | 73 employees |
-| Percentage error (MAPE) | 0.08% |
+| Average error (MAE) | 212 employees |
+| Percentage error (MAPE) | 0.61% |
 
-Ridge Regression was the **best performer** — its predictions were off by only 73 employees on average out of ~86,000. That's an error rate of less than one-tenth of one percent.
+Ridge Regression was the **best performer** — its predictions were off by only 212 employees on average out of ~35,000. That's an error rate of less than one percent.
 
 The notebook includes a **coefficient chart** showing how much each feature influences the prediction (positive = pushes headcount up, negative = pushes it down).
 
@@ -187,15 +187,15 @@ This section puts all four models side by side so we can clearly see which one w
 
 | Model | RMSE | MAE | MAPE |
 |-------|------|-----|------|
-| **Ridge** | 85 | 73 | **0.08%** |
-| XGBoost | 151 | 120 | 0.14% |
-| SARIMA | 224 | 170 | 0.20% |
-| Prophet | 1,081 | 1,060 | 1.23% |
+| **Ridge** | 231 | 212 | **0.61%** |
+| XGBoost | 367 | 318 | 0.91% |
+| Prophet | 752 | 574 | 1.63% |
+| SARIMA | 712 | 600 | 1.72% |
 
 **What these metrics mean:**
 - **RMSE (Root Mean Squared Error):** The average size of the prediction errors, but it penalizes large misses more heavily. Lower is better.
 - **MAE (Mean Absolute Error):** The average size of the prediction errors in raw numbers (employees). Lower is better.
-- **MAPE (Mean Absolute Percentage Error):** The average error as a percentage of the actual value. This is the easiest metric to interpret — **0.08% means the model was off by less than 1 in every 1,000 employees.**
+- **MAPE (Mean Absolute Percentage Error):** The average error as a percentage of the actual value. This is the easiest metric to interpret — **0.61% means the model was off by about 6 in every 1,000 employees.**
 
 The section also includes:
 - **Bar charts** comparing all three metrics visually
@@ -211,17 +211,15 @@ Now that we know Ridge is the best model, we **retrain all four models on the co
 
 | Model | Prediction | 95% Confidence Range |
 |-------|-----------|----------------------|
-| **Ridge (Best)** | **86,950** | **86,798 – 87,102** |
-| XGBoost | 86,851 | 86,833 – 86,869 |
-| SARIMA | 86,808 | 85,961 – 87,655 |
-| Prophet | 86,337 | 85,910 – 86,796 |
-| **Ensemble (Average)** | **86,737** | **86,375 – 87,106** |
+| **Ridge (Best)** | **36,729** | **36,456 – 37,002** |
+| XGBoost | 36,720 | 36,700 – 36,741 |
+| SARIMA | 35,398 | 34,218 – 36,579 |
+| Prophet | 34,609 | 34,051 – 35,121 |
+| **Ensemble (Average)** | **35,864** | **35,356 – 36,361** |
 
-**What the confidence range means:** We are 95% confident that the actual March 2026 headcount will fall somewhere between ~86,798 and ~87,102 (based on Ridge). Think of it as a margin of error.
+**What the confidence range means:** We are 95% confident that the actual March 2026 headcount will fall somewhere between ~36,456 and ~37,002 (based on Ridge). Think of it as a margin of error.
 
 **The Ensemble** is simply the average of all four models' predictions. Averaging across models can sometimes be more robust than relying on a single model, especially if future conditions change.
-
-All four models agree that headcount will be in the **86,300 – 87,000 range**, which gives us strong confidence in the forecast. The agreement across very different methods is reassuring.
 
 ---
 
@@ -229,9 +227,9 @@ All four models agree that headcount will be in the **86,300 – 87,000 range**,
 
 This final section consolidates everything into an executive-level summary:
 
-- **Best model:** Ridge Regression (0.08% error rate on recent data)
-- **March 2026 prediction:** ~86,950 employees (up ~239 from February)
-- **Confidence interval:** 86,798 to 87,102
+- **Best model:** Ridge Regression (0.61% error rate on recent data)
+- **March 2026 prediction:** ~36,729 employees (up ~1,304 from February)
+- **Confidence interval:** 36,456 to 37,002
 
 **Key assumptions to be aware of:**
 - The forecast assumes business continues as usual — no major reorganizations, acquisitions, layoffs, or hiring freezes
